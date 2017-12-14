@@ -41,7 +41,13 @@ Game Events
 * TileRemovedEvent
 
 
-Example Scripts:
+Example Scripts
+==
+
+Server side script that always runs for the map `Carentan`
+
+File name: `carentan.json.props.leola`
+
 ```javascript
 
 // spawn a tank
@@ -107,4 +113,55 @@ game.addEventListener("PlayerKilledEvent", def(event) {
 })
 ```
 
+Client Side script that only runs if the game type is `Team Death Match`
+
+File name: `carentan.json.client.tdm.leola`
+```javascript
+
+// make this night time by adjusting the ambient light intensity, give it a blue hue too
+var lightSystem = game.getLightSystem()
+lightSystem.setAmbientColor(0.85, 0.85, 1)
+lightSystem.setAmbientIntensity(0.7)
+
+// load some ambient sounds (background explosions and crickets)
+var ambientSounds = {			  
+	bombs -> [game.loadSound("./assets/sfx/ambient/explo_distant01.wav"),
+			  game.loadSound("./assets/sfx/ambient/explo_distant02.wav"),
+			  game.loadSound("./assets/sfx/ambient/explo_distant03.wav"),
+			  game.loadSound("./assets/sfx/ambient/explo_distant04.wav"),
+			  game.loadSound("./assets/sfx/ambient/explo_distant05.wav"),
+			  game.loadSound("./assets/sfx/ambient/explo_distant06.wav"),
+			  game.loadSound("./assets/sfx/ambient/explo_distant07.wav"),
+			  game.loadSound("./assets/sfx/ambient/explo_distant08.wav")],
+			  
+	cricket -> [game.loadSound("./assets/sfx/ambient/cricket.wav")],
+}
+
+// play a random sound of a sound type
+var playSnd = def(type) {
+	return def() {		
+		var rand = game.getRandom()
+		var index = rand.nextInt(length(ambientSounds[type]))
+
+		var sound = ambientSounds[type][index]		
+		if sound {		
+			game.playGlobalSound(sound)
+		}
+	}
+}
+
+// when the Round Starts, game in some client side game timers that randomly
+// play cricket and bomb sounds
+var onRoundStarted = def(game) {
+		
+	game.addRandomGameTimer(true, 1000, 2500, playSnd("cricket"))		
+	game.addRandomGameTimer(true, 5000, 12500, playSnd("bombs"))
+}
+
+// free the sound's from memory once the game is finished
+var onDestroy = def(game) {
+	ambientSounds.bombs.foreach(game.unloadSound)
+	ambientSounds.cricket.foreach(game.unloadSound)
+}
+```
  
