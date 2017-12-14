@@ -91,7 +91,7 @@ class DoorBomb(door) {
 	var execute = def(game) {
 		isActive = true
                 // spawns an explosion, probably killing whoever opened the door
-		game.newBigExplosion(door1.getCenterPos(), door1, 20, 15, 5)
+		game.newBigExplosion(door.getCenterPos(), door, 20, 15, 5)
 		
 		// add this trigger back after 5 seconds
 		game.addGameTimer(false, 5000, def() {
