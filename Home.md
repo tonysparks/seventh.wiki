@@ -10,6 +10,8 @@ The Seventh uses [Leola](https://github.com/tonysparks/leola) as its scripting e
   * This is server side scripting which allows the scripter to add game timers, triggers, spawn entities and listen for server side events.  This is always applied no matter the game type.
 * `[mapname.json].[game type].leola`
   * Same thing as `props.leola` only that it is applied per game type.
+* `[mapname.json].objects.leola`
+  * Any `MapObject`s defined in the map
 
 Game Types
 ==
@@ -40,6 +42,57 @@ Game Events
 * SurvivorEvent
 * TileRemovedEvent
 
+Map Objects
+==
+A `MapObject` is something interactive on the map.  They are different from an `Entity` because the state of the `MapObject` is not synchronized with the clients.  The clients get the same MapObject as the server by loading the map; it assumes the server and clients map files are the same (which works if indeed the versions of the Map are identical -- in which cases where they do not match, the server is authoritative and the clients/users will have weird behavior).
+
+When defining a MapObject, there are two parts:
+
+* The `[mapname.json].objects.leola` file defines all possible MapObjects.  As an example file:
+```js
+{ 
+	"objects" : [
+                // This defines a Car MapObject, players/bullets can't move thru it
+		{
+			"type": "CarA",        // defines the 'type' of MapObject -- this is important to match the type with TileD MapObject type
+			"width" : 80,          // the width of this object
+			"height" : 140,        // the height of this object
+			"surfaceType" : "METAL",  // the surface type; used for if this MapObject is collidable, what sounds to make when bullets hit it
+			"isCollidable" : true,    // if true, bullets/players collide with the MapObject
+                        // [optional] Image to display on the client
+			"image" : {    
+				"path" : "./assets/gfx/map_objects/car_a.png",   // the image path
+                                // the below are optional fields if you want to take a sub-image; if omitted, then the dimensions of the image file are used
+				"x" : 4,         // the image x offset
+				"y" : 9,         // the image y offset
+				"width" : 145,   // the image width
+				"height" : 311	 // the image height			
+			}
+		},
+                // This defines a breakable window MapObject
+		{
+			"type": "Window",
+			"width": 32,
+			"height": 16,
+			"surfaceType": "GLASS",
+			"isCollidable": true,
+			"onTouched": "breakWindow"  // the 'onTouched' is a leola function that is called when this MapObject is touched by an Entity.  The function may be defined in either `core.leola` or the `[mapname.json].props.leola` files
+		},
+		{
+			"type": "ExplosiveCrate",
+			"width": 32,
+			"height": 32,
+			"surfaceType": "WOOD",
+			"isCollidable": true,
+			"onTouched": "explodeCrate"
+		}
+}
+```
+* The `[mapname.json]` itself is a [TileD](https://www.mapeditor.org/) output format which includes [MapObjects](http://doc.mapeditor.org/en/stable/manual/objects/).
+
+Here is TileD with the `Window` MapObject placed.  The MapObject in TileD is matched by the `type` field defined in the `Properties` panel and the `type` field defined in the `[mapname.json].objects.leola` file.
+
+![](https://i.imgur.com/TllApWj.png)
 
 Example Scripts
 ==
